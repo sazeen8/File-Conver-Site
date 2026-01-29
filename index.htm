@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Converter - Professional Tool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background 0.3s;
+        }
+        .dark-mode {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: #ecf0f1;
+        }
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        .dark-mode .container {
+            background: rgba(44, 62, 80, 0.9);
+            color: #ecf0f1;
+        }
+        .drop-zone {
+            border: 2px dashed #007bff;
+            border-radius: 10px;
+            padding: 50px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        .drop-zone:hover {
+            border-color: #0056b3;
+        }
+        .progress-bar {
+            height: 20px;
+            border-radius: 10px;
+        }
+        .preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center mb-4"><i class="fas fa-exchange-alt"></i> Professional File Converter</h1>
+        <p class="text-center mb-4">Convert all kinds of files effortlessly. Select your file, choose the output format, and download!</p>
+        
+        <!-- Dark Mode Toggle -->
+        <div class="text-end mb-3">
+            <button id="theme-toggle" class="btn btn-outline-secondary"><i class="fas fa-moon"></i> Toggle Dark Mode</button>
+        </div>
+        
+        <!-- File Upload -->
+        <div class="drop-zone" id="drop-zone">
+            <i class="fas fa-cloud-upload-alt fa-3x mb-3"></i>
+            <p>Drag & drop your file here or <span class="text-primary">browse</span></p>
+            <input type="file" id="file-input" hidden>
+        </div>
+        
+        <!-- Conversion Options -->
+        <div class="mt-4">
+            <label for="convert-type" class="form-label">Select Conversion Type:</label>
+            <select class="form-select" id="convert-type">
+                <option value="pdf-to-jpg">PDF to JPG</option>
+                <option value="jpg-to-png">JPG to PNG</option>
+                <option value="mp4-to-mp3">MP4 to MP3</option>
+                <option value="docx-to-pdf">DOCX to PDF</option>
+                <!-- Add more options as needed -->
+            </select>
+        </div>
+        
+        <!-- Convert Button -->
+        <div class="text-center mt-4">
+            <button class="btn btn-primary btn-lg" id="convert-btn" disabled><i class="fas fa-cogs"></i> Convert File</button>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div class="mt-4" id="progress-container" style="display: none;">
+            <div class="progress">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%" id="progress-bar"></div>
+            </div>
+            <p class="mt-2" id="progress-text">Processing...</p>
+        </div>
+        
+        <!-- Preview and Download -->
+        <div class="mt-4 text-center" id="result-container" style="display: none;">
+            <h5>Conversion Complete!</h5>
+            <img id="preview-img" class="preview" style="display: none;" alt="Preview">
+            <video id="preview-video" class="preview" controls style="display: none;"></video>
+            <audio id="preview-audio" class="preview" controls style="display: none;"></audio>
+            <a id="download-link" class="btn btn-success mt-3" download><i class="fas fa-download"></i> Download Converted File</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            themeToggle.innerHTML = document.body.classList.contains('dark-mode') ? '<i class="fas fa-sun"></i> Toggle Light Mode' : '<i class="fas fa-moon"></i> Toggle Dark Mode';
+        });
+
+        // File Upload Handling
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const convertBtn = document.getElementById('convert-btn');
+        let selectedFile = null;
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = '#28a745';
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.style.borderColor = '#007bff');
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const files = e.dataTransfer.files;
+            if (files.length) handleFile(files[0]);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            selectedFile = file;
+            dropZone.innerHTML = `<i class="fas fa-file-alt fa-3x mb-3"></i><p>File selected: ${file.name}</p>`;
+            convertBtn.disabled = false;
+        }
+
+        // Conversion Simulation (Replace with real API call)
+        convertBtn.addEventListener('click', () => {
+            if (!selectedFile) return;
+            const convertType = document.getElementById('convert-type').value;
+            const progressContainer = document.getElementById('progress-container');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const resultContainer = document.getElementById('result-container');
+            const downloadLink = document.getElementById('download-link');
+
+            progressContainer.style.display = 'block';
+            resultContainer.style.display = 'none';
+            convertBtn.disabled = true;
+
+            // Simulate progress (replace with actual conversion logic)
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                progressBar.style.width = `${progress}%`;
+                progressText.textContent = `Converting... ${progress}%`;
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    progressContainer.style.display = 'none';
+                    resultContainer.style.display = 'block';
+                    // Mock download (in real app, fetch from backend)
+                    downloadLink.href = URL.createObjectURL(selectedFile); // Placeholder
+                    downloadLink.download = `converted_${selectedFile.name}`;
+                    // Show preview if applicable
+                    if (convertType.includes('jpg') || convertType.includes('png')) {
+                        document.getElementById('preview-img').src = URL.createObjectURL(selectedFile);
+                        document.getElementById('preview-img').style.display = 'block';
+                    }
+                    convertBtn.disabled = false;
+                }
+            }, 200);
+        });
+    </script>
+</body>
+</html>
